@@ -1,0 +1,3046 @@
+{
+  "_README": [
+    "The #hub capability and schema registry for jems-lite: every operation one tool may ask of another, with its input schema, effect, and who may call it."
+  ],
+  "protocol": "jems.request.v1",
+  "aliases": {
+    "_README": [
+      "Old names kept working for one release after a rename; remove each in the release after.",
+      "tools: an old tool name -> its new name. The hub accepts the old name as a route's target_tool, as a caller id in allowed_callers, and as the tools.<tool> block in a client's jems.json.",
+      "capabilities: an old capability name -> the new capability it stands for. Both stay declared above (the old one keeps its own input schema); a client route under either name serves both."
+    ],
+    "tools": {},
+    "capabilities": {}
+  },
+  "capabilities": [
+    {
+      "name": "messages.create_draft",
+      "target_tool": "messages",
+      "requires": [
+        "messages.manage"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "to",
+          "subject",
+          "body"
+        ],
+        "properties": {
+          "to": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "subject": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "content_base64"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "content_base64": {
+                  "type": "string",
+                  "maxLength": 4000000
+                },
+                "content_type": {
+                  "type": "string",
+                  "maxLength": 255
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.create_reply_draft",
+      "target_tool": "messages",
+      "requires": [
+        "messages.manage"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "message_id",
+          "comment"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "comment": {
+            "type": "string"
+          },
+          "body_format": {
+            "type": "string",
+            "enum": [
+              "text",
+              "html"
+            ]
+          },
+          "signature_profile": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "cc": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.sweep_messages",
+      "target_tool": "messages",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "folder",
+          "unread_only",
+          "top"
+        ],
+        "properties": {
+          "folder": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "unread_only": {
+            "type": "boolean"
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.mark_read",
+      "target_tool": "messages",
+      "requires": [
+        "messages.manage"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "message_ids"
+        ],
+        "properties": {
+          "message_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.list_folder",
+      "target_tool": "messages",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "folder",
+          "unread_only",
+          "top",
+          "include_flagged"
+        ],
+        "properties": {
+          "folder": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            ]
+          },
+          "unread_only": {
+            "type": "boolean"
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "include_flagged": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.get_message",
+      "target_tool": "messages",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "message_id"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.get_message_attachments",
+      "target_tool": "messages",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "message_id"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.get_message_body",
+      "target_tool": "messages",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "message_id"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.search_conversation",
+      "target_tool": "messages",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "folder",
+          "conversation_id",
+          "top"
+        ],
+        "properties": {
+          "folder": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            ]
+          },
+          "conversation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.move_message",
+      "target_tool": "messages",
+      "requires": [
+        "messages.manage"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "message_id",
+          "destination"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "skip_if_missing": {
+            "type": "boolean"
+          },
+          "destination": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.move_conversation",
+      "target_tool": "messages",
+      "requires": [
+        "messages.manage"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "conversation_id",
+          "destination"
+        ],
+        "properties": {
+          "conversation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "destination": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.render_message_pdf",
+      "target_tool": "messages",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "subject",
+          "from_address",
+          "body"
+        ],
+        "properties": {
+          "subject": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "from_address": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 200000
+          },
+          "from_name": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "received_at": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "cc_addresses": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.find_root_folder",
+      "target_tool": "messages",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "display_name"
+        ],
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.ensure_folder_path",
+      "target_tool": "messages",
+      "requires": [
+        "messages.manage"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "root_folder_id",
+          "path_segments"
+        ],
+        "properties": {
+          "root_folder_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "path_segments": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.list_child_folders",
+      "target_tool": "messages",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "parent_folder_id"
+        ],
+        "properties": {
+          "parent_folder_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.move_folder",
+      "target_tool": "messages",
+      "requires": [
+        "messages.manage"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "folder_id",
+          "destination_parent_id"
+        ],
+        "properties": {
+          "folder_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "destination_parent_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.rename_folder",
+      "target_tool": "messages",
+      "requires": [
+        "messages.manage"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "folder_id",
+          "new_name"
+        ],
+        "properties": {
+          "folder_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "new_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.list_inbox_rules",
+      "target_tool": "messages",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [],
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.update_inbox_rule_folders",
+      "target_tool": "messages",
+      "requires": [
+        "messages.manage"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "rule_id"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "move_to_folder_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "copy_to_folder_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.tag_message",
+      "target_tool": "messages",
+      "requires": [
+        "messages.manage"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "message_id",
+          "categories"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "categories": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.get_unsubscribe_info",
+      "target_tool": "messages",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "message_id"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.unsubscribe",
+      "target_tool": "messages",
+      "requires": [
+        "messages.manage"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "message_id",
+          "commit"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "commit": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.delete_message",
+      "target_tool": "messages",
+      "requires": [
+        "messages.manage"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "message_id"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.delete_draft",
+      "target_tool": "messages",
+      "requires": [
+        "messages.manage"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "message_id"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.mark_spam",
+      "target_tool": "messages",
+      "requires": [
+        "messages.manage"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "message_id"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tasks.get_message_link_state",
+      "target_tool": "tasks",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [],
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tasks.add_message_task",
+      "target_tool": "tasks",
+      "requires": [
+        "tasks.edit",
+        "tasks.log_own"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "title",
+          "note"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "bucket": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "tag": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "parent": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tasks.append_message_note",
+      "target_tool": "tasks",
+      "requires": [
+        "tasks.edit",
+        "tasks.log_own"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "task_id",
+          "note"
+        ],
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tasks.add_task",
+      "target_tool": "tasks",
+      "requires": [
+        "tasks.edit",
+        "tasks.log_own"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "title",
+          "note"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "bucket": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "tag": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "parent": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "start": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "end": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "custom_fields": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tasks.append_task_note",
+      "target_tool": "tasks",
+      "requires": [
+        "tasks.edit",
+        "tasks.log_own"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "task_id",
+          "note"
+        ],
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tasks.insert_step",
+      "target_tool": "tasks",
+      "requires": [
+        "tasks.edit"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "parent_task_id",
+          "title"
+        ],
+        "properties": {
+          "parent_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tasks.resurface_task",
+      "target_tool": "tasks",
+      "requires": [
+        "tasks.edit"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "task_id",
+          "bucket"
+        ],
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "bucket": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tasks.get_recurring_template",
+      "target_tool": "tasks",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "tag"
+        ],
+        "properties": {
+          "tag": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tasks.instantiate_recurring_template_steps",
+      "target_tool": "tasks",
+      "requires": [
+        "tasks.edit"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "tag",
+          "task_id",
+          "case_values"
+        ],
+        "properties": {
+          "tag": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_values": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "required": [
+                "field",
+                "value"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "value": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tasks.update_node",
+      "target_tool": "tasks",
+      "requires": [
+        "tasks.edit"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "node_id"
+        ],
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "append_note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "set_color": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "mark_checked": {
+            "type": "boolean"
+          },
+          "start": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "end": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "custom_fields": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tasks.get_task_buckets_tree",
+      "target_tool": "tasks",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "buckets"
+        ],
+        "properties": {
+          "buckets": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tasks.get_task_tree",
+      "target_tool": "tasks",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "task_id"
+        ],
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tasks.search_tasks",
+      "target_tool": "tasks",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tasks.get_designated_action_steps",
+      "target_tool": "tasks",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "buckets"
+        ],
+        "properties": {
+          "buckets": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tasks.move_task_to_bucket",
+      "target_tool": "tasks",
+      "requires": [
+        "tasks.edit"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "task_id",
+          "bucket"
+        ],
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "bucket": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 10,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tasks.move_task_under_task",
+      "target_tool": "tasks",
+      "requires": [
+        "tasks.edit"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "task_id",
+          "parent_task_id"
+        ],
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "parent_task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tasks.delete_task",
+      "target_tool": "tasks",
+      "requires": [
+        "tasks.edit"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "task_id",
+          "bucket"
+        ],
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "bucket": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 10,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tasks.sweep_context",
+      "target_tool": "tasks",
+      "requires": [
+        "tasks.edit"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "commit"
+        ],
+        "properties": {
+          "commit": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tables.list_tables",
+      "target_tool": "tables",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [],
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tables.read_table",
+      "target_tool": "tables",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "table"
+        ],
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "select": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 40,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "after": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "where": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "column",
+                    "op",
+                    "value"
+                  ],
+                  "properties": {
+                    "column": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "eq",
+                        "in",
+                        "gte",
+                        "lte",
+                        "between",
+                        "contains"
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 2000
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "array",
+                          "maxItems": 1000,
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 2000
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "any"
+                  ],
+                  "properties": {
+                    "any": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 8,
+                      "items": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 40,
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "column",
+                            "op",
+                            "value"
+                          ],
+                          "properties": {
+                            "column": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "op": {
+                              "type": "string",
+                              "enum": [
+                                "eq",
+                                "in",
+                                "gte",
+                                "lte",
+                                "between",
+                                "contains"
+                              ]
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "maxLength": 2000
+                                },
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "array",
+                                  "maxItems": 1000,
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "maxLength": 2000
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "boolean"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tables.read_tables",
+      "target_tool": "tables",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "tables"
+        ],
+        "properties": {
+          "tables": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tables.write_rows",
+      "target_tool": "tables",
+      "requires": "caller",
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "table",
+          "rows"
+        ],
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "rows": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 200000
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tables.columns",
+      "target_tool": "tables",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "table"
+        ],
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tables.titles",
+      "target_tool": "tables",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "table"
+        ],
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tables.create_item",
+      "target_tool": "tables",
+      "requires": "caller",
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "table",
+          "fields"
+        ],
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "fields": {
+            "type": "object",
+            "required": [],
+            "properties": {},
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200000
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tables.update_item",
+      "target_tool": "tables",
+      "requires": "caller",
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "table",
+          "item_id",
+          "fields"
+        ],
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "item_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "fields": {
+            "type": "object",
+            "required": [],
+            "properties": {},
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200000
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "maxItems": 100,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 200000
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tables.upsert_items",
+      "target_tool": "tables",
+      "requires": "caller",
+      "effect": "write",
+      "batch": {
+        "items": "items",
+        "shared": [
+          "table"
+        ],
+        "key": "item_id",
+        "with_key": "tables.update_item",
+        "without_key": "tables.create_item"
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "table",
+          "items"
+        ],
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "required": [
+                "fields"
+              ],
+              "properties": {
+                "item_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "fields": {
+                  "type": "object",
+                  "required": [],
+                  "properties": {},
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200000
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "array",
+                        "maxItems": 100,
+                        "items": {
+                          "type": "string",
+                          "maxLength": 200000
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tables.attach_item_file",
+      "target_tool": "tables",
+      "requires": "caller",
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "table",
+          "item_id",
+          "filename",
+          "content_base64"
+        ],
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "item_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "content_base64": {
+            "type": "string",
+            "maxLength": 20000000
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tables.delete_item",
+      "target_tool": "tables",
+      "requires": "caller",
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "table",
+          "item_id"
+        ],
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "item_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tables.permissions",
+      "target_tool": "tables",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [],
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.send_notification",
+      "target_tool": "messages",
+      "requires": [
+        "messages.send"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "notification_type",
+          "commit"
+        ],
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "notification_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "commit": {
+            "type": "boolean"
+          },
+          "recipient": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 320
+          },
+          "merge_values": {
+            "type": "object",
+            "required": [],
+            "properties": {},
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.post_message",
+      "target_tool": "messages",
+      "requires": [
+        "messages.post"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "target",
+          "body",
+          "commit"
+        ],
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 28000
+          },
+          "body_format": {
+            "type": "string",
+            "enum": [
+              "text",
+              "html"
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "mentions": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "user_id",
+                "display_name"
+              ],
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 19
+                },
+                "user_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "display_name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "card": {
+            "type": "object",
+            "maxProperties": 30,
+            "additionalProperties": true
+          },
+          "commit": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.send_message",
+      "target_tool": "messages",
+      "requires": [
+        "messages.send"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "to",
+          "subject",
+          "body",
+          "commit"
+        ],
+        "properties": {
+          "to": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            }
+          },
+          "cc": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            }
+          },
+          "bcc": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            }
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 200000
+          },
+          "body_format": {
+            "type": "string",
+            "enum": [
+              "text",
+              "html"
+            ]
+          },
+          "commit": {
+            "type": "boolean"
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "content_base64"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "content_base64": {
+                  "type": "string",
+                  "maxLength": 4000000
+                },
+                "content_type": {
+                  "type": "string",
+                  "maxLength": 255
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "photos.list_media_items",
+      "target_tool": "photos",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "album_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "max_results": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "photos.tropy_list_items",
+      "target_tool": "photos",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "photos.tropy_get_item",
+      "target_tool": "photos",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "item_id"
+        ],
+        "properties": {
+          "item_id": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "photos.tropy_search_items",
+      "target_tool": "photos",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calendar.list_events",
+      "target_tool": "calendar",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "start",
+          "end"
+        ],
+        "properties": {
+          "start": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "end": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "max_results": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2500
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calendar.create_event",
+      "target_tool": "calendar",
+      "requires": [
+        "tasks.edit"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "summary",
+          "start",
+          "end"
+        ],
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "start": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "end": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "all_day": {
+            "type": "boolean"
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 8192
+          },
+          "attendees": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 320
+            }
+          },
+          "recurrence": {
+            "type": "object",
+            "required": [
+              "freq"
+            ],
+            "properties": {
+              "freq": {
+                "type": "string",
+                "enum": [
+                  "DAILY",
+                  "WEEKLY",
+                  "MONTHLY",
+                  "YEARLY"
+                ]
+              },
+              "interval": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "until": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "by_day": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 7,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "MO",
+                    "TU",
+                    "WE",
+                    "TH",
+                    "FR",
+                    "SA",
+                    "SU"
+                  ]
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "categories": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          "resources": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": [
+                "resource_type",
+                "code"
+              ],
+              "properties": {
+                "resource_type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calendar.update_event",
+      "target_tool": "calendar",
+      "requires": [
+        "tasks.edit"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "event_id"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "start": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "end": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "all_day": {
+            "type": "boolean"
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 8192
+          },
+          "attendees": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 320
+            }
+          },
+          "recurrence": {
+            "type": "object",
+            "required": [
+              "freq"
+            ],
+            "properties": {
+              "freq": {
+                "type": "string",
+                "enum": [
+                  "DAILY",
+                  "WEEKLY",
+                  "MONTHLY",
+                  "YEARLY"
+                ]
+              },
+              "interval": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "until": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "by_day": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 7,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "MO",
+                    "TU",
+                    "WE",
+                    "TH",
+                    "FR",
+                    "SA",
+                    "SU"
+                  ]
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "categories": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          "resources": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": [
+                "resource_type",
+                "code"
+              ],
+              "properties": {
+                "resource_type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calendar.delete_event",
+      "target_tool": "calendar",
+      "requires": [
+        "tasks.edit"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "event_id"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "files.list_files",
+      "target_tool": "files",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "folder": {
+            "type": "string",
+            "maxLength": 1024
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "files.sweep_new_files",
+      "target_tool": "files",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "folder": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "since": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "files.find_duplicate_groups",
+      "target_tool": "files",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "folder": {
+            "type": "string",
+            "maxLength": 1024
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "files.download_file",
+      "target_tool": "files",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "filename"
+        ],
+        "properties": {
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "folder": {
+            "type": "string",
+            "maxLength": 1024
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "files.delete_file",
+      "target_tool": "files",
+      "requires": [
+        "files.edit"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "filename"
+        ],
+        "properties": {
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "folder": {
+            "type": "string",
+            "maxLength": 1024
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "files.convert_markdown_to_docx",
+      "target_tool": "files",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "markdown",
+          "template_base64"
+        ],
+        "properties": {
+          "markdown": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000000
+          },
+          "template_base64": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30000000
+          },
+          "numbered_section_heading": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "files.convert_markdown_to_onenote",
+      "target_tool": "files",
+      "requires": [
+        "files.edit"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "markdown"
+        ],
+        "properties": {
+          "markdown": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000000
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "files.fill_pdf_form",
+      "target_tool": "files",
+      "requires": "caller",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "template_base64",
+          "field_values"
+        ],
+        "properties": {
+          "template_base64": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30000000
+          },
+          "field_values": {
+            "type": "object",
+            "required": [],
+            "properties": {},
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 5000
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "files.upload_file",
+      "target_tool": "files",
+      "requires": [
+        "files.edit"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "filename",
+          "content_base64"
+        ],
+        "properties": {
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "content_base64": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30000000
+          },
+          "folder": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "content_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "files.rename_file",
+      "target_tool": "files",
+      "requires": [
+        "files.edit"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "filename",
+          "new_filename"
+        ],
+        "properties": {
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "new_filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "folder": {
+            "type": "string",
+            "maxLength": 1024
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "files.create_folder",
+      "target_tool": "files",
+      "requires": [
+        "files.edit"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "folder"
+        ],
+        "properties": {
+          "folder": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "files.delete_folder",
+      "target_tool": "files",
+      "requires": [
+        "files.edit"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "folder"
+        ],
+        "properties": {
+          "folder": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "files.move_folder",
+      "target_tool": "files",
+      "requires": [
+        "files.edit"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "source_folder",
+          "destination_folder"
+        ],
+        "properties": {
+          "source_folder": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "destination_folder": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "files.copy_folder",
+      "target_tool": "files",
+      "requires": [
+        "files.edit"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "source_folder",
+          "destination_folder"
+        ],
+        "properties": {
+          "source_folder": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "destination_folder": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tasks.health",
+      "target_tool": "tasks",
+      "effect": "read",
+      "requires": [
+        "views.view"
+      ],
+      "input_schema": {
+        "type": "object",
+        "required": [],
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "messages.health",
+      "target_tool": "messages",
+      "effect": "read",
+      "requires": [
+        "views.view"
+      ],
+      "input_schema": {
+        "type": "object",
+        "required": [],
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tables.health",
+      "target_tool": "tables",
+      "effect": "read",
+      "requires": [
+        "views.view"
+      ],
+      "input_schema": {
+        "type": "object",
+        "required": [],
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "photos.upload_media_item",
+      "target_tool": "photos",
+      "requires": [
+        "files.edit"
+      ],
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "filename",
+          "content_base64",
+          "mime_type"
+        ],
+        "properties": {
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "content_base64": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100000000
+          },
+          "mime_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "album_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}

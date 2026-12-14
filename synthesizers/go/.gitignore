@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets - never commit real tokens/keys/app passwords
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+token.json
+**/token*.json
+**/*secrets*.json
+
+# OS
+.DS_Store
+Thumbs.db

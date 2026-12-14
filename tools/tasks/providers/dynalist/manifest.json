@@ -1,0 +1,48 @@
+{
+  "_README": [
+    "Generalizes what used to be providers/dynalist/requirements.json (in",
+    "everything a caller needs to know to USE this connector: its real",
+    "implementation class, what secrets it needs (a 'secret_env_name' field",
+    "IS a required-secret declaration - no separate list duplicating it),",
+    "and how its connection reference gets bound. See",
+    "hub/shared/connector_loader.py for how this file is actually read.",
+    "",
+    "instances authenticate against ONE connector-wide Dynalist account",
+    "(the 'shared_secrets' DYNALIST_TOKEN below, still required regardless",
+    "of whether any one instance sets 'token_env'), but an instance",
+    "authenticating against a genuinely DIFFERENT Dynalist account (a real",
+    "Dynalist account, not the client's own, to test multi-provider",
+    "support with two different tokens for the same connector type) needs",
+    "its own. DynalistClient's own constructor already took an optional",
+    "'token' param before this (`token or os.environ.get('DYNALIST_TOKEN')`)",
+    "- this just lets connector_loader actually pass one through per-",
+    "instance instead of every instance silently sharing the bare env var."
+  ],
+  "connector": "dynalist",
+  "implementation": {
+    "module": "dynalist_client",
+    "class": "DynalistClient"
+  },
+  "shared_secrets": [
+    {
+      "env": "DYNALIST_TOKEN",
+      "purpose": "Account-wide API token - https://dynalist.io/developer"
+    }
+  ],
+  "connection_ref_fields": [
+    {
+      "field": "file_id_env",
+      "kind": "secret_env_name",
+      "binding": "call",
+      "purpose": "This instance's document file_id - passed as doc_ref to read_doc/insert_node/etc at call time, not the constructor (DynalistClient() takes no per-instance args)."
+    },
+    {
+      "field": "token_env",
+      "kind": "secret_env_name",
+      "binding": "constructor",
+      "ctor_param": "token",
+      "required": false,
+      "purpose": "This instance's OWN API token, for an instance using a different Dynalist account than this connector's shared DYNALIST_TOKEN. Optional - an instance that omits this keeps using the bare shared_secrets token, exactly as before this field existed."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "_README": [
+    "See dynalist/manifest.json's own _README for the general shape.",
+    "No secrets - base_path is a real local (or mapped/UNC) path, same",
+    "'literal, no login' shape as markdown's and obsidian's own path fields.",
+    "A 'shared drive' instance is this same provider pointed at a UNC/",
+    "mapped path - not a separate connector (see local_drive_client.py's",
+    "own module docstring)."
+  ],
+
+  "connector": "local_drive",
+  "implementation": {"module": "local_drive_client", "class": "LocalDriveClient"},
+
+  "shared_secrets": [],
+
+  "connection_ref_fields": [
+    {
+      "field": "base_path", "kind": "literal", "binding": "constructor",
+      "purpose": "Real local, mapped-drive, or UNC path this instance's files live under"
+    }
+  ]
+}

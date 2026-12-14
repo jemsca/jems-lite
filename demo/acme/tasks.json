@@ -1,0 +1,17 @@
+{
+  "_README": [
+    "acme's #tasks settings. task_system is the workflow grammar; the storage (a markdown file here)",
+    "is configured separately in jems.json tools.tasks.instances."
+  ],
+  "client": "acme",
+  "task_system": "kanban",
+  "contexts": {
+    "board": {
+      "buckets": ["Inbox", "Doing", "To Do", "Done"],
+      "new_item_bucket": "Inbox",
+      "tag_sets": [],
+      "status_buckets": { "doing": "Doing", "done": "Done" },
+      "task_ids": { "enabled": false }
+    }
+  }
+}

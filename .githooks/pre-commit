@@ -1,0 +1,5 @@
+#!/bin/sh
+# Blocks commits that add secrets or personal data. See scripts/scan_secrets.py.
+# Use python3 where python is not on PATH (many Linux hosts).
+command -v python >/dev/null 2>&1 || exec python3 scripts/scan_secrets.py
+exec python scripts/scan_secrets.py

@@ -1,0 +1,2 @@
+requests
+msal>=1.30,<2

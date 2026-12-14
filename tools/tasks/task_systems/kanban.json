@@ -1,0 +1,103 @@
+{
+  "_README": [
+    "A 'task system' is the workflow methodology layered on top of a provider",
+    "(providers/dynalist/) - which buckets exist, how a task's status is",
+    "derived from its steps, what colors mean, and the housekeeping sweeps",
+    "that keep buckets tidy. Independent of which tag_set is in use (a",
+    "Kanban board) and independent of which provider stores the data.",
+    "",
+    "This is the Kanban system, generalized from source workflow's own live",
+    "the full extraction analysis) - stripped of anything source workflow/registration-",
+    "specific. A GTD (or other) task system would be a sibling file here with",
+    "a different shape, not a variant of this one.",
+    "",
+    "Colors are named abstractly (red/orange/yellow/green/none), not as",
+    "provider-native codes - a provider adapter (e.g. providers/dynalist's own",
+    "color table) translates a name to whatever that backend actually uses",
+    "against source workflow's real document). Nothing in this file should assume a",
+    "specific provider's encoding.",
+    "",
+    "Not wired to any executable code yet - this is the config shape only,",
+    "scaffolded to see how the concept looks before building the engine that",
+    "",
+    "kanban context's own bucket list should follow, decided while wiring",
+    "source workflow's real 'jems' context (see C:/clients/source workflow/tasks.json) -",
+    "Inbox -> Doing -> Waiting -> To Do -> Backlog -> Done, roughly",
+    "attention-order (needs triage, active, blocked-but-check-occasionally,",
+    "queued-and-ready, not-yet-prioritized, finished). A real per-client",
+    "context has no 'To Do', since nothing feeds it that way) or add its",
+    "own extra buckets ('jems' client's own 'jems' context also has",
+    "'Recurring'/'Next'/'Knowledge') - this list is the template order to",
+    "follow when choosing where a new bucket goes, not a fixed 6-bucket",
+    "own 'Conventions established for this project' section for the",
+    "broader rule this came out of: client-specific sweep/rule config that",
+    "turns out to support a tool's own general system or template belongs",
+    "in that tool's code too, not just the one client's own files."
+  ],
+  "buckets": [
+    "Inbox",
+    "Doing",
+    "Waiting",
+    "To Do",
+    "Backlog",
+    "Done",
+    "To Delete"
+  ],
+  "new_item": {
+    "bucket": "Inbox",
+    "position": "top",
+    "color": "red"
+  },
+  "colors": {
+    "step_done_not_checked": "green",
+    "blocked_on_external_answer": "yellow",
+    "vetted_for_unattended_automation": "orange",
+    "needs_attention_or_failed": "red",
+    "marked_for_deletion": "blue"
+  },
+  "status_rules": {
+    "done_when": "task_checked_or_every_step_done_or_checked",
+    "waiting_when_any": [
+      "designated_action_step_done_and_nothing_further",
+      "current_step_colored_blocked_on_external_answer"
+    ],
+    "doing_otherwise": true,
+    "designated_action_step": {
+      "match": "label_pattern",
+      "pattern": "^Respond\\b.*\\brequest\\b"
+    },
+    "steps_are_sequential": true
+  },
+  "movement": {
+    "active_items_go_to": "start",
+    "done_items_go_to": "start",
+    "recurring_templates": {
+      "bucket": "Recurring",
+      "copy_not_move": true,
+      "dedup_scope": "template_content_and_exact_due_date",
+      "default_lead_days": 7,
+      "skip_overdue_unbumped_dates": true
+    }
+  },
+  "housekeeping": {
+    "bucket_auto_counts": {
+      "enabled": true,
+      "exclude_buckets": [
+        "Recurring",
+        "Done"
+      ]
+    },
+    "stale_done_cleanup": {
+      "enabled": false,
+      "_disabled_2026-09-14": "Applying this retroactively against a real, long-lived document deletes sub-item detail from every qualifying historical entry, not just newly-completed ones - confirmed live against the 'personal' context: 527 entries back to 2020 qualified in one pass. the owner's call: skip entirely for now rather than run it at that scale. Re-enable only after deciding a scope that doesn't retroactively erase pre-existing history (e.g. only items completed after a cutover date) - see jems-tasks/CLAUDE.md.",
+      "stale_after_days": 7,
+      "action": "clear_step_notes_keep_task_line"
+    },
+    "purge_marked_done": {
+      "enabled": false,
+      "_README": "Deletes a checked Done item, with its subtasks, once its note has a '<marker> YYYY-MM-DD' line at least after_days old and no later '<who>: Keep' line. The marker is added after the item is listed in a posted 'Done, about to be purged' digest. Off here; a context turns it on in tasks.json under housekeeping.",
+      "marker": "AI: Purge-ready",
+      "after_days": 7
+    }
+  }
+}

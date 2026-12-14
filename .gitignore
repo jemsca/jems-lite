@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.env.*
+
+# The demo's working state; demo/reset_demo.py recreates it.
+demo/acme/mail/
+demo/acme/drive/
+demo/acme/calendar/
+demo/acme/tasks.md
+
+# Local scan lists; never committed (scripts/scan_secrets.py).
+.secret-scan-block.txt
+.client-names.txt

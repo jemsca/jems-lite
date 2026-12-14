@@ -1,0 +1,88 @@
+# jems-lite
+
+jems is a way of building personal and small-business automation out of small tools that never call each other directly. jems-lite is a small, working cut of it: six tools, one synthesizer, and a demo client, all local, with no accounts and no secrets.
+
+It shows three ideas:
+
+1. **The hub.** A tool that needs something from another tool asks #hub for a named capability (`tasks.add_message_task`, `files.upload_file`). #hub checks the request against a schema, checks that the client allows that caller to ask, picks the configured target, and runs the target tool's own request handler. Tools never import each other.
+2. **Wrappers.** Each tool wraps one kind of thing (mail, tasks, files, calendar events, photos, tables) behind one vocabulary, with interchangeable providers underneath. The demo uses local providers: `.eml` files for mail, a markdown file for tasks, folders for files. A real client swaps in Gmail, Outlook, Dynalist, or SharePoint in config, and the tools above don't change.
+3. **AI collaboration.** The repository is written to be worked on by people and AI agents together: `AGENTS.md` and `docs/` tell an agent how to orient, what it may and may not do, how it signs its work on a task board, and how it reports back.
+
+## Try it
+
+Python 3.10 or later. The local providers use only the standard library and `requests`.
+
+```
+pip install requests
+```
+
+Reset the demo client, `acme`, to four sample emails and a small task board:
+
+```
+python demo/reset_demo.py
+```
+
+Point jems at the demo's clients root. In PowerShell:
+
+```
+$env:JEMS_CLIENTS_ROOT = "$PWD\demo"
+```
+
+In bash:
+
+```
+export JEMS_CLIENTS_ROOT="$PWD/demo"
+```
+
+Preview what #go would do with acme's inbox:
+
+```
+python cli.py go sweep --client acme --instance home
+```
+
+Then do it:
+
+```
+python cli.py go sweep --client acme --instance home --commit
+```
+
+#go reads the mailbox through #messages, and for each email asks #tasks for a task (tagged by sender), #files to save a receipt, and #calendar to add an invitation. A reply files under the task for its thread. Look at `demo/acme/tasks.md`, `demo/acme/drive/receipts/`, and `demo/acme/calendar/events.json`. Run the sweep again and nothing new is filed.
+
+Every one of those steps is a #hub request. `demo/acme/jems.json` is where the client says which tool may ask which other tool for what.
+
+## Layout
+
+| Path | Holds |
+|---|---|
+| `tools/` | The wrappers: `messages`, `tasks`, `files`, `calendar`, `photos`, `tables`, and `_template` for a new tool |
+| `synthesizers/go/` | #go, which combines the tools into one workflow: mail in, tasks, files, and events out |
+| `shared/broker/` | #hub: the request broker, the registry that reads each client's routes, and the request client tools use |
+| `requests/manifest.json` | Every capability #hub knows: its target tool, input schema, and whether it reads or writes |
+| `demo/` | The `acme` client and its reset script and end-to-end test |
+| `docs/` | How the pieces fit, and how to work on the code with an AI agent |
+
+Start with `docs/topics/hub-capabilities.md` for the hub, `docs/tools.md` for the wrappers, and `AGENTS.md` and `docs/AI.md` for working with an agent.
+
+## Tests
+
+Tests use `unittest` and run from each folder, because modules import their neighbours by name:
+
+```
+cd tools/tasks
+python -m unittest test_cli
+```
+
+The end-to-end demo test runs #go against a temporary copy of the demo:
+
+```
+cd demo
+python -m unittest test_demo
+```
+
+## About this cut
+
+jems-lite is copied from a larger private engine that also has tools for contacts, bookkeeping, forms, identity and permissions, a web app, and connectors for Microsoft 365, Google, PayPal, and Mailchimp. Some code here still carries options for providers that were left out, and some comments refer to tools that are not in this cut. A request for a left-out provider fails with an "unknown connector" error.
+
+## Licence
+
+MIT. See `LICENSE`.

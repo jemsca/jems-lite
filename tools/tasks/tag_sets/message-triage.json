@@ -1,0 +1,53 @@
+{
+  "_README": [
+    "This is the message-action vocabulary used by #tasks for message-linked",
+    "tasks. Action triggers and message routes are configured on each task",
+    "context, independent of which caller created or updated the task.",
+    "",
+    "Action tags: #d (delete), #x (immediate reversible delete), #j",
+    "(junk/spam), and #u (unsubscribe). #x asks the configured messages",
+    "provider to delete the linked email (recoverable in the email client)",
+    "and deletes the task only after that succeeds. Action matching and",
+    "additional colour/bucket triggers are configured in",
+    "C:/clients/<client>/tasks.json.",
+    "",
+    "None of these require the task to be CHECKED first - applying the tag",
+    "IS the trigger, scanned and acted on by #tasks' context-configured",
+    "message-action sweep. Checking a message-linked task off is a",
+    "task -> Done)' - the ordinary Done-filing path every message-derived",
+    "task already has, untouched by this tag set.",
+    "",
+    "Each context configures the message operation and task follow-up.",
+    "#d and colour/bucket triggers may, for example, move the message and",
+    "task to a review bucket; #x is the immediate reversible-delete path.",
+    "Spam may move the message to spam and the task to a configured bucket.",
+    "Unsubscribe looks up and appends a discovered link, then moves the task",
+    "for a human to act; it never submits an unsubscribe request.",
+    "",
+    "Any context that handles message-linked tasks should include this",
+    "tag_set and configure its own message_actions and message_routes."
+  ],
+  "owner_tool": "tasks",
+  "tags": {
+    "#d": {
+      "category": "delete",
+      "action": "configured_delete_action",
+      "description": "Per context configuration, deletes or moves the task's own linked message, then deletes or moves the task. Fires once when the owning task context's #tasks sweep sees this tag - not gated on the task being checked."
+    },
+    "#x": {
+      "category": "delete",
+      "action": "configured_immediate_delete_action",
+      "description": "Deletes the linked message using the configured provider's reversible delete operation, then deletes the task only after the message deletion succeeds."
+    },
+    "#j": {
+      "category": "junk",
+      "action": "configured_spam_action",
+      "description": "Marks the task's own linked message as spam/junk and applies the task follow-up configured by its context. The configured messages provider determines how marking as spam works."
+    },
+    "#u": {
+      "category": "unsubscribe",
+      "action": "lookup_unsubscribe_link",
+      "description": "Looks up the task's own linked message's real unsubscribe link/mailto (RFC 2369/8058 List-Unsubscribe headers), appends it to the task's note, and follows the context's task-action configuration - a human still has to actually click it; this never auto-submits an unsubscribe request on anyone's behalf."
+    }
+  }
+}

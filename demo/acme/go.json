@@ -1,0 +1,26 @@
+{
+  "_README": [
+    "#go's own settings for acme: which mailbox to sweep, which task board each message files onto,",
+    "and how a sender maps to a tag. Every route below is an alias from jems.json tool_requests."
+  ],
+  "files_route": "go_files",
+  "calendar_route": "go_calendar",
+  "receipts_route": "go_files",
+  "receipts_folder": "receipts",
+  "receipt_sender_domains": ["example.com"],
+  "instances": {
+    "home": {
+      "hub_route": "go_mail",
+      "task_context": "board",
+      "task_route": "go_tasks",
+      "message_id_pattern": "[A-Za-z0-9 _./-]+\\.eml",
+      "folder": [],
+      "unread_only": false,
+      "tag_rules": [
+        { "tag": "#family", "from_domain": "example.org" },
+        { "tag": "#club", "from_domain": "example.net" }
+      ],
+      "default_tag": null
+    }
+  }
+}

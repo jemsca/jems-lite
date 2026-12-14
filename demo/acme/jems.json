@@ -1,0 +1,47 @@
+{
+  "_README": [
+    "acme is an invented demo client. Every tool instance below is local: no account, no secret.",
+    "tools.<tool>.instances says how each tool reaches its data. tool_requests says which tool may ask",
+    "which other tool for which capability, and which configured instance a route alias reaches."
+  ],
+  "client": "acme",
+  "auth_profiles": {},
+  "tools": {
+    "messages": {
+      "instances": {
+        "home": { "connector": "local", "root": "mail" }
+      }
+    },
+    "tasks": {
+      "instances": {
+        "board": { "connector": "markdown", "file_path": "acme/tasks.md" }
+      }
+    },
+    "files": {
+      "instances": {
+        "drive": { "connector": "local_drive", "base_path": "drive" }
+      }
+    },
+    "calendar": {
+      "instances": {
+        "calendar": { "connector": "local", "base_dir": "calendar" }
+      }
+    }
+  },
+  "tool_requests": {
+    "messages.sweep_messages":          { "enabled": true, "target_tool": "messages", "target_routes": { "go_mail": "home" }, "allowed_callers": ["go"] },
+    "messages.mark_read":               { "enabled": true, "target_tool": "messages", "target_routes": { "go_mail": "home" }, "allowed_callers": ["go"] },
+    "messages.get_message_attachments": { "enabled": true, "target_tool": "messages", "target_routes": { "go_mail": "home" }, "allowed_callers": ["go"] },
+    "messages.tag_message":             { "enabled": true, "target_tool": "messages", "target_routes": { "go_mail": "home" }, "allowed_callers": ["go"] },
+    "messages.move_message":            { "enabled": true, "target_tool": "messages", "target_routes": { "go_mail": "home" }, "allowed_callers": ["go"] },
+    "tasks.get_message_link_state":     { "enabled": true, "target_tool": "tasks", "target_routes": { "go_tasks": "board" }, "allowed_callers": ["go"] },
+    "tasks.add_message_task":           { "enabled": true, "target_tool": "tasks", "target_routes": { "go_tasks": "board" }, "allowed_callers": ["go"] },
+    "tasks.append_message_note":        { "enabled": true, "target_tool": "tasks", "target_routes": { "go_tasks": "board" }, "allowed_callers": ["go"] },
+    "tasks.resurface_task":             { "enabled": true, "target_tool": "tasks", "target_routes": { "go_tasks": "board" }, "allowed_callers": ["go"] },
+    "tasks.sweep_context":              { "enabled": true, "target_tool": "tasks", "target_routes": { "go_tasks": "board" }, "allowed_callers": ["go"] },
+    "tasks.get_task_buckets_tree":      { "enabled": true, "target_tool": "tasks", "target_routes": { "go_tasks": "board" }, "allowed_callers": ["go"] },
+    "tasks.update_node":                { "enabled": true, "target_tool": "tasks", "target_routes": { "go_tasks": "board" }, "allowed_callers": ["go"] },
+    "files.upload_file":                { "enabled": true, "target_tool": "files", "target_routes": { "go_files": "drive" }, "allowed_callers": ["go"] },
+    "calendar.create_event":            { "enabled": true, "target_tool": "calendar", "target_routes": { "go_calendar": "calendar" }, "allowed_callers": ["go"] }
+  }
+}

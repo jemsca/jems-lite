@@ -1,0 +1,20 @@
+{
+  "_README": [
+    "See dynalist/manifest.json's own _README for the general shape.",
+    "This connector needs no secret at all - a file_path isn't a credential."
+  ],
+
+  "connector": "markdown",
+  "implementation": {"module": "markdown_client", "class": "MarkdownClient"},
+
+  "shared_secrets": [],
+
+  "connection_ref_fields": [
+    {
+      "field": "file_path",
+      "kind": "literal",
+      "binding": "call",
+      "purpose": "Path to the markdown file on disk, passed as doc_ref at call time - not a credential, not routed through jems-secrets."
+    }
+  ]
+}

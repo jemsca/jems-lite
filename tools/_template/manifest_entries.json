@@ -1,0 +1,9 @@
+[
+  {
+    "name": "template.health",
+    "target_tool": "template",
+    "effect": "read",
+    "requires": ["views.view"],
+    "input_schema": {"type": "object", "required": [], "properties": {}, "additionalProperties": false}
+  }
+]

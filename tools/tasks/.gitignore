@@ -1,0 +1,31 @@
+# Node
+node_modules/
+dist/
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets - never commit real tokens/keys/app passwords
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+token.json
+**/token*.json
+**/*secrets*.json
+
+# Dynalist raw export snapshots - may be large/sensitive, keep local until
+# a deliberate decision is made about whether backup/ content is versioned
+backup/*.json
+backup/*.opml
+backup/*.zip
+
+# OS
+.DS_Store
+Thumbs.db
