@@ -18,6 +18,14 @@ import sys
 from pathlib import Path
 
 JEMS_ROOT = Path(__file__).resolve().parent
+# With no clients root set, use the demo's, so a fresh clone (or an agent in a
+# Codespace or on a GitHub runner) can run the demo with no setup.
+DEMO_CLIENTS_ROOT = JEMS_ROOT / "demo"
+
+
+def use_demo_clients_root_if_unset() -> None:
+    if not os.environ.get("JEMS_CLIENTS_ROOT"):
+        os.environ["JEMS_CLIENTS_ROOT"] = str(DEMO_CLIENTS_ROOT)
 
 # tool -> {action: script}; "*" forwards every action to the script.
 COMMANDS = {
@@ -28,6 +36,7 @@ COMMANDS = {
 
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
+    use_demo_clients_root_if_unset()
     if argv[:1] == ["request"]:
         if len(argv) != 1:
             print("Usage: python cli.py request  (JSON request on stdin)", file=sys.stderr)

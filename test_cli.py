@@ -27,6 +27,18 @@ class CliTest(unittest.TestCase):
             cli.main(["tasks", "list", "--client", "acme"])
         self.assertEqual(run.call_args.args[0][2:], ["list", "--client", "acme"])
 
+    def test_unset_clients_root_defaults_to_the_demo(self):
+        with patch.dict("os.environ", {"JEMS_CLIENTS_ROOT": ""}), patch("cli.subprocess.run") as run:
+            run.return_value.returncode = 0
+            cli.main(["go", "sweep", "--client", "acme"])
+            self.assertEqual(run.call_args.kwargs["env"]["JEMS_CLIENTS_ROOT"], str(cli.DEMO_CLIENTS_ROOT))
+
+    def test_set_clients_root_is_kept(self):
+        with patch.dict("os.environ", {"JEMS_CLIENTS_ROOT": "elsewhere"}), patch("cli.subprocess.run") as run:
+            run.return_value.returncode = 0
+            cli.main(["go", "sweep", "--client", "acme"])
+            self.assertEqual(run.call_args.kwargs["env"]["JEMS_CLIENTS_ROOT"], "elsewhere")
+
     def test_request_hands_the_envelope_to_the_broker(self):
         with patch("sys.stdin", io.StringIO("{}")), redirect_stdout(io.StringIO()) as out:
             self.assertEqual(cli.main(["request"]), 0)

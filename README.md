@@ -43,7 +43,7 @@ Reset the demo client, `acme`, to four sample emails and a small task board:
 python demo/reset_demo.py
 ```
 
-Point jems at the demo's clients root. In PowerShell:
+`cli.py` uses the demo's clients root, `demo/`, unless `JEMS_CLIENTS_ROOT` says otherwise. To set it yourself, in PowerShell:
 
 ```
 $env:JEMS_CLIENTS_ROOT = "$PWD\demo"
@@ -88,6 +88,13 @@ In bash:
 ```
 
 Choose another CLI with `-AI Gemini` or `--ai gemini`, and your own client with `-Client` and `-ClientsRoot` (`--client` and `--clients-root`). Anything else on the line goes to the AI CLI itself; in bash, put it after `--`.
+
+## Work on it on GitHub
+
+Both ways need a GitHub Copilot plan, and neither needs anything installed on your computer.
+
+- **Copilot coding agent.** Fork the repository, open an issue, and assign it to Copilot. It works in a GitHub Actions runner prepared by `.github/workflows/copilot-setup-steps.yml` (Python, a reset demo, and a demo check), reads `AGENTS.md`, and opens a pull request for you to review.
+- **Codespaces.** On the repository page, choose Code, then Codespaces, then create one. `.devcontainer/devcontainer.json` sets up Python, the Copilot extensions, the demo client, and the secret-scan hook. Use Copilot Chat in agent mode, or run the demo from the terminal.
 
 ## Layout
 
