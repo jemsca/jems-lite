@@ -50,6 +50,24 @@ python cli.py go sweep --client acme --instance home --commit
 
 Every one of those steps is a #hub request. `demo/acme/jems.json` is where the client says which tool may ask which other tool for what.
 
+## Work on it with an AI agent
+
+`Start-jems.ps1` (PowerShell) and `start-jems.sh` (macOS and Linux) start an AI CLI at the repository root, with `JEMS_CLIENTS_ROOT` and `JEMS_CLIENT` set to the demo client. The agent then reads `AGENTS.md`. Claude Code is the default; Gemini CLI, GitHub Copilot CLI, and Codex also work. The CLI must already be installed.
+
+In PowerShell:
+
+```
+.\Start-jems.ps1
+```
+
+In bash:
+
+```
+./start-jems.sh
+```
+
+Choose another CLI with `-AI Gemini` or `--ai gemini`, and your own client with `-Client` and `-ClientsRoot` (`--client` and `--clients-root`). Anything else on the line goes to the AI CLI itself; in bash, put it after `--`.
+
 ## Layout
 
 | Path | Holds |
