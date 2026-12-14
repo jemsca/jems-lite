@@ -8,13 +8,34 @@ It shows three ideas:
 2. **Wrappers.** Each tool wraps one kind of thing (mail, tasks, files, calendar events, photos, tables) behind one vocabulary, with interchangeable providers underneath. The demo uses local providers: `.eml` files for mail, a markdown file for tasks, folders for files. A real client swaps in Gmail, Outlook, Dynalist, or SharePoint in config, and the tools above don't change.
 3. **AI collaboration.** The repository is written to be worked on by people and AI agents together: `AGENTS.md` and `docs/` tell an agent how to orient, what it may and may not do, how it signs its work on a task board, and how it reports back.
 
+## What you need
+
+The demo needs only git and Python 3.10 or later. The local providers use only Python's standard library, so there is nothing to `pip install`.
+
+| Install | Windows (PowerShell) | macOS | Linux (Debian, Ubuntu) |
+|---|---|---|---|
+| git | `winget install --id Git.Git -e` | `xcode-select --install` | `sudo apt install git` |
+| Python | `winget install --id Python.Python.3.12 -e` | `brew install python` | `sudo apt install python3` |
+
+Then get the code:
+
+```
+git clone https://github.com/jemsca/jems-lite.git
+cd jems-lite
+```
+
+To work on it with an AI agent, also install one AI command-line tool. Each needs its own account or subscription.
+
+| AI CLI | Install | Account |
+|---|---|---|
+| Claude Code (default) | Windows: `irm https://claude.ai/install.ps1 \| iex`<br>macOS, Linux: `curl -fsSL https://claude.ai/install.sh \| bash` | Claude subscription or Anthropic API key |
+| Gemini CLI | `npm install -g @google/gemini-cli` (Node.js 20 or later) | Google account |
+| GitHub Copilot CLI | `npm install -g @github/copilot` (Node.js 22 or later) | GitHub Copilot subscription |
+| Codex | `npm install -g @openai/codex`, or on macOS `brew install --cask codex` | ChatGPT plan or OpenAI API key |
+
+The npm installs need Node.js: `winget install --id OpenJS.NodeJS.LTS -e` on Windows, `brew install node` on macOS, or a package from nodejs.org. Each tool's own documentation has the current install steps; check it if a command here no longer works.
+
 ## Try it
-
-Python 3.10 or later. The local providers use only the standard library and `requests`.
-
-```
-pip install requests
-```
 
 Reset the demo client, `acme`, to four sample emails and a small task board:
 
@@ -52,7 +73,7 @@ Every one of those steps is a #hub request. `demo/acme/jems.json` is where the c
 
 ## Work on it with an AI agent
 
-`Start-jems.ps1` (PowerShell) and `start-jems.sh` (macOS and Linux) start an AI CLI at the repository root, with `JEMS_CLIENTS_ROOT` and `JEMS_CLIENT` set to the demo client. The agent then reads `AGENTS.md`. Claude Code is the default; Gemini CLI, GitHub Copilot CLI, and Codex also work. The CLI must already be installed.
+`Start-jems.ps1` (PowerShell) and `start-jems.sh` (macOS and Linux) start an AI CLI at the repository root, with `JEMS_CLIENTS_ROOT` and `JEMS_CLIENT` set to the demo client. The agent then reads `AGENTS.md`. Claude Code is the default; Gemini CLI, GitHub Copilot CLI, and Codex also work. Install the CLI first (see "What you need").
 
 In PowerShell:
 

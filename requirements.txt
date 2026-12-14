@@ -1,3 +1,0 @@
-# The local providers and #hub need only this. Each tool's own
-# requirements.txt lists what its other providers need.
-requests
