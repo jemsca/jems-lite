@@ -1,5 +1,7 @@
 # jems-lite
 
+[![Open the demo in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jemsca/jems-lite/blob/main/demo/jems-lite.ipynb)
+
 jems is a way of building personal and small-business automation out of small tools that never call each other directly. jems-lite is a small, working cut of it: six tools, one synthesizer, and a demo client, all local, with no accounts and no secrets.
 
 It shows three ideas:
@@ -7,6 +9,10 @@ It shows three ideas:
 1. **The hub.** A tool that needs something from another tool asks #hub for a named capability (`tasks.add_message_task`, `files.upload_file`). #hub checks the request against a schema, checks that the client allows that caller to ask, picks the configured target, and runs the target tool's own request handler. Tools never import each other.
 2. **Wrappers.** Each tool wraps one kind of thing (mail, tasks, files, calendar events, photos, tables) behind one vocabulary, with interchangeable providers underneath. The demo uses local providers: `.eml` files for mail, a markdown file for tasks, folders for files. A real client swaps in Gmail, Outlook, Dynalist, or SharePoint in config, and the tools above don't change.
 3. **AI collaboration.** The repository is written to be worked on by people and AI agents together: `AGENTS.md` and `docs/` tell an agent how to orient, what it may and may not do, how it signs its work on a task board, and how it reports back.
+
+## Try it in Colab
+
+The quickest way to see it: open `demo/jems-lite.ipynb` with the badge above. Colab already has git and Python, so the notebook clones the repository, runs the demo, and sends #hub requests by hand, with nothing to install. The Colab machine resets when the session ends.
 
 ## What you need
 
